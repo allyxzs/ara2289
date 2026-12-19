@@ -1,0 +1,51 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>ARA 2289</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:4vw;background:#171629;color:#fff8e9;font:18px/1.5 system-ui;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}b{letter-spacing:.17em;font: bold 16px monospace}
+button,a,select,input,textarea{background:transparent;color:inherit;border:1px solid;border-radius:9px;padding:12px;font:inherit;max-width:100%;cursor:pointer}option{color:black;background:white}textarea,input{width:100%;cursor:text;margin:12px 0}button:hover,a:hover,.on{background:#fff8e9;color:#171629}
+h1{font: bold clamp(31px,5vw,65px) monospace;margin:.2em 0;line-height:1}h2{font-size:1.25em}svg{width:100%;height:115px;display:block;color:#eb7b79}article{padding:clamp(15px,4vw,45px);border-top:3px solid #eb7b79;background:#eb7b7915;border-radius:9px}
+main{display:grid;gap:20px;}section{min-width:0}a{display:block;text-decoration:none;margin:6px 0}p{max-width:55ch}button{margin:4px}small{display:block;margin:14px 0}output{font-weight:bold} @media(max-width:660px){main{display:block}article{margin-top:16px}}
+</style>
+<header><b>ARA / 2289</b><select aria-label="Language" id="lang"><option>English</option><option>Português</option><option>Español</option></select></header>
+<main><section id="hero"></section><section id="desk"></section></main>
+<script>
+const data=[["Festivals", "Rhythm guide", "Changeover is the gap for switching acts", "Woodstock took place in 1969", "Schedule two sets of twenty minutes", "Add a ten minute changeover and check the total of fifty"], ["Festivais", "Guia de ritmo", "Troca de palco é o intervalo para mudar de atração", "Woodstock aconteceu em 1969", "Programe dois shows de vinte minutos", "Inclua dez minutos de troca e confira os cinquenta minutos totais"], ["Festivales", "Guía de ritmo", "El cambio de escenario es la pausa entre actuaciones", "Woodstock tuvo lugar en 1969", "Programa dos actuaciones de veinte minutos", "Añade diez minutos de cambio y comprueba los cincuenta minutos totales"]], role=4,key='ara2289', $=id=>document.getElementById(id)
+function get(k){try{return localStorage.getItem(k)||''}catch{return ''}}
+function save(k,v){try{localStorage.setItem(k,v)}catch{$('msg').textContent='⚠ '+t('Storage unavailable','Armazenamento indisponível','Almacenamiento no disponible')}}
+let l=+get('musicLang')||0,step=0,ctx,beat=0,pattern=[1,0,1,0,1,1,0,0],timer
+const t=(...a)=>a[l]
+function tone(f,w='sine'){
+ctx ||= new AudioContext()
+ctx.resume()
+let o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime
+o.frequency.value=f;o.type=w;o.connect(g).connect(ctx.destination)
+g.gain.value=.075;g.gain.exponentialRampToValueAtTime(.0001,s+.38);o.start();o.stop(s+.4)
+}
+function render(){
+clearInterval(timer)
+$('lang').selectedIndex=l;document.documentElement.lang=['en','pt-BR','es'][l]
+const [title,name,idea,history,a,b]=data[l]
+$('hero').innerHTML='<small>'+name+'</small><h1>'+title+'</h1><svg viewBox="0 0 400 120" fill="currentColor"><path d="M0 60 l10 10 10 -11 -10 -11Z"/><path d="M20 60 l10 42 10 -43 -10 -43Z"/><path d="M40 60 l10 14 10 -14 -10 -14Z"/><path d="M60 60 l10 39 10 -39 -10 -39Z"/><path d="M80 60 l10 17 10 -18 -10 -18Z"/><path d="M100 60 l10 35 10 -35 -10 -35Z"/><path d="M120 60 l10 22 10 -22 -10 -22Z"/><path d="M140 60 l10 30 10 -31 -10 -31Z"/><path d="M160 60 l10 26 10 -26 -10 -26Z"/><path d="M180 60 l10 26 10 -26 -10 -26Z"/><path d="M200 60 l10 30 10 -31 -10 -31Z"/><path d="M220 60 l10 21 10 -22 -10 -22Z"/><path d="M240 60 l10 35 10 -35 -10 -35Z"/><path d="M260 60 l10 17 10 -18 -10 -18Z"/><path d="M280 60 l10 39 10 -39 -10 -39Z"/><path d="M300 60 l10 13 10 -14 -10 -14Z"/><path d="M320 60 l10 42 10 -43 -10 -43Z"/><path d="M340 60 l10 10 10 -11 -10 -11Z"/><path d="M360 60 l10 45 10 -46 -10 -46Z"/><path d="M380 60 l10 8 10 -8 -10 -8Z"/></svg><div id="msg"></div>'
+const d=$('desk'),btn=(s,fn)=>'<button onclick="'+fn+'">'+s+'</button>',note=t('My notes · saved on this device','Minhas notas · salvas neste aparelho','Mis notas · guardadas en este dispositivo'),field='<label>'+note+'<textarea id="memo" rows=3 oninput="save(key,this.value)"></textarea></label>'
+if(role===5){
+d.innerHTML='<input type=search id=q><div id=list></div>'
+$('q').placeholder=t('Filter by topic or role','Filtrar por tema ou função','Filtrar por tema o función')
+const filter=()=>{$('list').innerHTML=idea.map((v,i)=>v.toLowerCase().includes($('q').value.toLowerCase())?'<a href="https://github.com/allyxzs/ara'+(2200+i)+'">'+(2200+i)+' · '+v+'</a>':'').join('')||t('No matches','Sem resultados','Sin resultados')}
+$('q').oninput=filter;filter();return}
+const sound=btn('▶  Sine / ∿',"tone(330)")+btn("▶  ▥","tone(330,'square')")
+const play=2289>=2235&&2289<=2239?sound.replace('Sine',t('Sine','Senoidal','Senoidal')).replace('▥',t('Square','Quadrada','Cuadrada')):''
+let body=''
+if(role===0)body='<h2>'+idea+'</h2><p>'+[a,b][step]+'</p>'+play+btn(step?t('Repeat','Repetir','Repetir'):t('Try a variation','Tentar uma variação','Probar una variación'),'step=1-step;render()')
+if(role===1)body='<h2>'+idea+'</h2><details><summary>'+t('Context','Contexto','Contexto')+'</summary>'+history+'</details><p>'+a+'. '+b+'.</p>'+field+btn(t('Export study','Exportar estudo','Exportar estudio'),'downloadStudy()')
+if(role===2)body='<small>01 / 02</small><h2>'+history+'</h2><hr><small>02 / 02</small><p>'+idea+'</p>'+field
+if(role===3)body='<progress max=3 value='+step+'></progress><h2>'+[idea,a,b,t('Lesson complete','Aula concluída','Lección completada')][step]+'</h2>'+play+'<nav>'+btn('←','step=Math.max(0,step-1);render()')+btn(step===3?'↺':t('Done','Feito','Listo')+' →','step=(step+1)%4;render()')+'</nav>'
+if(role===4)body='<h2>'+idea+'</h2><p>'+a+'. '+b+'.</p>'+play+'<small>'+t('Tap squares to change the backing rhythm','Toque nos quadrados para mudar o acompanhamento','Toca los cuadros para cambiar el acompañamiento')+'</small>'+pattern.map((x,i)=>btn(x?'●':'○','pattern['+i+']^=1;render()')).join('')+'<p><output id=bpm>90</output> BPM<input aria-label=BPM type=range min=45 max=160 value=90 oninput="bpm.value=this.value;clearInterval(timer)"></p>'+btn('▶','loop()')+btn('■','clearInterval(timer)')
+d.innerHTML='<article>'+body+'</article>'
+if($('memo'))$('memo').value=get(key)
+}
+function downloadStudy(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data[l].join('\n')+'\n'+$('memo').value]));a.download=key+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function loop(){clearInterval(timer);beat=0;function tick(){if(pattern[beat])tone(beat%2?660:330);beat=(beat+1)%8}tick();timer=setInterval(tick,30000/Number($('bpm').value))}
+$('lang').onchange=e=>{l=e.target.selectedIndex;render();save('musicLang',l)}
+render()
+</script></html>
